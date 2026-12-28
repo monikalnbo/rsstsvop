@@ -21,9 +21,9 @@ module Rsstsvop
 
     def get
       @content = if !@user.nil? && !@passwd.nil?
-                   open(@url, http_basic_authentication: [@user, @passwd]).read
+                   URI.open(@url, http_basic_authentication: [@user, @passwd]).read
                  else
-                   open(@url).read
+                   URI.open(@url).read
                  end
 
       self
