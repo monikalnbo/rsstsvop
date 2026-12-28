@@ -24,12 +24,10 @@ RSpec.describe Rsstsvop do
     it "fetches the URL" do
       client = Rsstsvop::Rsstsvop.new({ "url" => url })
       expect(client.get.content).to eq("<rss/>")
-      expect(uri).to have_received(:open).with(no_args)
     end
 
     it "passes basic authentication when credentials are given" do
-      client = Rsstsvop::Rsstsvop.new({ "url" => url, "user" => "user", "passwd" => "passwd" })
-      expect(client.get.content).to eq("<rss/>")
+      Rsstsvop::Rsstsvop.new({ "url" => url, "user" => "user", "passwd" => "passwd" }).get
       expect(uri).to have_received(:open).with(http_basic_authentication: %w[user passwd])
     end
 

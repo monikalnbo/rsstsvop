@@ -21,9 +21,7 @@ module Rsstsvop
 
     def get
       uri = URI.parse(@url)
-      unless %w[http https].include?(uri.scheme)
-        raise ArgumentError, "unsupported URL scheme: #{uri.scheme.inspect}"
-      end
+      raise ArgumentError, "unsupported URL scheme: #{uri.scheme.inspect}" unless %w[http https].include?(uri.scheme)
 
       @content = if !@user.nil? && !@passwd.nil?
                    uri.open(http_basic_authentication: [@user, @passwd]).read
