@@ -13,25 +13,31 @@ RSpec.describe Rsstsvop do
   end
 
   describe "#get" do
-    it "fetches the URL with URI.open" do
-      allow(URI).to receive(:open).with("https://example.com/feed.xml")
-                                  .and_return(StringIO.new("<rss/>"))
+    let(:uri) { instance_double(URI::HTTPS, scheme: "https") }
+    let(:url) { "https://example.com/feed.xml" }
 
-      client = Rsstsvop::Rsstsvop.new({ "url" => "https://example.com/feed.xml" })
-
-      expect(client.get.content).to eq("<rss/>")
+    before do
+      allow(URI).to receive(:parse).with(url).and_return(uri)
+      allow(uri).to receive(:open).and_return(StringIO.new("<rss/>"))
     end
 
-    it "passes basic authentication to URI.open when credentials are given" do
-      allow(URI).to receive(:open)
-        .with("https://example.com/feed.xml", http_basic_authentication: %w[user passwd])
-        .and_return(StringIO.new("<rss/>"))
-
-      client = Rsstsvop::Rsstsvop.new(
-        { "url" => "https://example.com/feed.xml", "user" => "user", "passwd" => "passwd" }
-      )
-
+    it "fetches the URL" do
+      client = Rsstsvop::Rsstsvop.new({ "url" => url })
       expect(client.get.content).to eq("<rss/>")
+      expect(uri).to have_received(:open).with(no_args)
+    end
+
+    it "passes basic authentication when credentials are given" do
+      client = Rsstsvop::Rsstsvop.new({ "url" => url, "user" => "user", "passwd" => "passwd" })
+      expect(client.get.content).to eq("<rss/>")
+      expect(uri).to have_received(:open).with(http_basic_authentication: %w[user passwd])
+    end
+
+    it "rejects non-HTTP(S) URLs" do
+      allow(URI).to receive(:parse).with("file:///etc/passwd")
+                                   .and_return(instance_double(URI::File, scheme: "file"))
+      client = Rsstsvop::Rsstsvop.new({ "url" => "file:///etc/passwd" })
+      expect { client.get }.to raise_error(ArgumentError, /unsupported URL scheme/)
     end
   end
 end
